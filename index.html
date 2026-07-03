@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoramento de Atividades</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap');
+
+  :root {
+    --navy:     #0d1b2a;
+    --blue:     #1b4f8a;
+    --accent:   #2e86de;
+    --border:   #c8d8f0;
+    --row-odd:  #f4f8ff;
+    --row-even: #ffffff;
+    --text:     #1a2a3a;
+    --muted:    #5a7090;
+    --white:    #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: #eef3fb;
+    color: var(--text);
+    padding-bottom: 60px;
+  }
+
+  .page-header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 22px 40px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 4px solid var(--accent);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .page-header p {
+    font-size: 0.78rem;
+    color: #8aafd4;
+    margin-top: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #1a6fc4; }
+  .btn-outline { background: transparent; border: 2px solid #4a7aaa; color: #8aafd4; }
+  .btn-outline:hover { border-color: var(--accent); color: white; }
+  .btn-success { background: #27ae60; color: white; }
+  .btn-success:hover { background: #1e9450; }
+  .btn-warning { background: #e67e22; color: white; }
+  .btn-warning:hover { background: #ca6f1e; }
+  .btn-danger { background: #c0392b; color: white; }
+  .btn-danger:hover { background: #a93226; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #1b4f8a;
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    padding: 12px 24px;
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 30px 20px 0; }
+
+  .section {
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(13,27,42,0.09);
+    margin-bottom: 28px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .section-header {
+    background: var(--navy);
+    padding: 12px 20px;
+  }
+  .section-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-header h2 .tag {
+    background: var(--accent);
+    color: white;
+    font-size: 0.66rem;
+    padding: 2px 9px;
+    border-radius: 20px;
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr { background: var(--blue); }
+  thead th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c8ddf5;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--accent);
+    text-align: center;
+  }
+  thead th.th-mes { text-align: left; width: 130px; }
+
+  tbody tr:nth-child(odd)  { background: var(--row-odd); }
+  tbody tr:nth-child(even) { background: var(--row-even); }
+  tbody tr:hover { background: #daeaff; }
+
+  tbody td {
+    padding: 7px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  tbody td.td-mes {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  tbody td.td-num { text-align: center; }
+
+  td input[type="number"] {
+    width: 80px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.93rem;
+    color: var(--text);
+    padding: 4px 6px;
+    border-radius: 3px;
+    outline: none;
+    text-align: center;
+    transition: border 0.15s, background 0.15s;
+  }
+  td input[type="number"]:focus { border-color: var(--accent); background: #ddeeff; }
+  td input[type="number"]::-webkit-outer-spin-button,
+  td input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  td input[type="number"] { -moz-appearance: textfield; }
+
+  tfoot tr { background: #dde8f8 !important; }
+  tfoot td {
+    padding: 8px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--blue);
+    border-top: 2px solid var(--accent);
+    text-align: center;
+  }
+  tfoot td.td-mes {
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  @media print {
+    body { background: white; }
+    .page-header { background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-header { background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead tr { background: var(--blue) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr:nth-child(odd) { background: var(--row-odd) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tfoot tr { background: #dde8f8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .header-actions, #toast { display: none !important; }
+    .section { box-shadow: none; page-break-inside: avoid; }
+    .container { padding: 10px; }
+    td input[type="number"] { border: none !important; background: transparent !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDados(event)">
+
+<div class="page-header">
+  <div>
+    <h1>Monitoramento de Atividades</h1>
+    <p>Registro e Controle de Atividades da Equipe</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-success" onclick="exportarDados()">⬇ Exportar Backup</button>
+    <button class="btn btn-warning" onclick="document.getElementById('importFile').click()">⬆ Importar Backup</button>
+    <button class="btn btn-outline" onclick="limparTudo()">↺ Limpar Tudo</button>
+    <button class="btn btn-primary" onclick="window.print()">⎙ Imprimir</button>
+  </div>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+               'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+const SECTIONS = [
+  { id:'sei',      label:'SEI',               tag:'Sistema Eletrônico de Informações', cols:['Adriana','Marina','Patrícia'] },
+  { id:'sigrc',    label:'SIGRC',             tag:'Sistema de Gestão',                  cols:['Adriana','Marina','Patrícia'] },
+  { id:'oficinas', label:'Oficinas Externas', tag:null,                                 cols:['Adriana','Marina','Patrícia'] },
+  { id:'internas', label:'Reuniões Internas', tag:null,                                 cols:['Adriana','Marina','Patrícia'] },
+  { id:'externas', label:'Reuniões Externas', tag:null,                                 cols:['Adriana','Marina','Patrícia'] },
+  { id:'equipe',   label:'Reunião de Equipe', tag:null,                                 cols:['Quantidade'] },
+];
+
+const DATA = {};
+SECTIONS.forEach(sec => {
+  DATA[sec.id] = Array.from({length:12}, () => Array(sec.cols.length).fill(''));
+});
+
+// ── TOAST ──
+function toast(msg, cor='#1b4f8a') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = cor;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── BUILD ──
+function buildAll() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  SECTIONS.forEach(sec => app.appendChild(buildSection(sec)));
+}
+
+function buildSection(sec) {
+  const saved = loadData(sec.id);
+  const wrapper = document.createElement('div');
+  wrapper.className = 'section';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'section-header';
+  hdr.innerHTML = `<h2>${sec.label}${sec.tag ? ` <span class="tag">${sec.tag}</span>` : ''}</h2>`;
+  wrapper.appendChild(hdr);
+
+  const tw = document.createElement('div');
+  tw.className = 'table-wrap';
+  const table = document.createElement('table');
+  table.id = 'tbl-' + sec.id;
+
+  const thead = document.createElement('thead');
+  let thHtml = '<tr><th class="th-mes">Mês</th>';
+  sec.cols.forEach(c => { thHtml += `<th>${c}</th>`; });
+  thHtml += '</tr>';
+  thead.innerHTML = thHtml;
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  MESES.forEach((mes, mi) => {
+    const tr = document.createElement('tr');
+    let tdHtml = `<td class="td-mes">${mes}</td>`;
+    sec.cols.forEach((col, ci) => {
+      const val = (saved[mi] && saved[mi][ci] !== undefined) ? saved[mi][ci] : '';
+      tdHtml += `<td class="td-num">
+        <input type="number" min="0" placeholder="—" value="${val}"
+               oninput="onInput('${sec.id}',${mi},${ci},this.value)">
+      </td>`;
+    });
+    tr.innerHTML = tdHtml;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+
+  const tfoot = document.createElement('tfoot');
+  tfoot.id = 'foot-' + sec.id;
+  table.appendChild(tfoot);
+
+  tw.appendChild(table);
+  wrapper.appendChild(tw);
+  updateTotals(sec.id, sec.cols.length, saved);
+  return wrapper;
+}
+
+// ── DATA ──
+function loadData(id) {
+  try {
+    const raw = localStorage.getItem('mon2_' + id);
+    if (raw) { DATA[id] = JSON.parse(raw); return DATA[id]; }
+  } catch(e){}
+  return DATA[id];
+}
+
+function saveData(id) {
+  try { localStorage.setItem('mon2_' + id, JSON.stringify(DATA[id])); } catch(e){}
+}
+
+function onInput(id, row, col, val) {
+  DATA[id][row][col] = val === '' ? '' : parseInt(val)||0;
+  saveData(id);
+  const sec = SECTIONS.find(s => s.id === id);
+  updateTotals(id, sec.cols.length, DATA[id]);
+}
+
+function updateTotals(id, numCols, data) {
+  const tfoot = document.getElementById('foot-' + id);
+  if (!tfoot) return;
+  const colTotals = Array(numCols).fill(0);
+  data.forEach(row => row.forEach((v,ci) => { colTotals[ci] += parseInt(v)||0; }));
+  const grandTotal = colTotals.reduce((a,b)=>a+b,0);
+
+  let html = '<tr><td class="td-mes">Total</td>';
+  colTotals.forEach(t => { html += `<td>${t > 0 ? t : '—'}</td>`; });
+  html += '</tr>';
+
+  if (numCols > 1) {
+    html += `<tr style="background:#c8ddf5">
+      <td class="td-mes" style="color:#0d1b2a;font-size:0.8rem">▸ Total Geral</td>`;
+    for(let i=0;i<numCols;i++){
+      if(i===numCols-1) html+=`<td style="color:#c0392b;font-weight:800">${grandTotal > 0 ? grandTotal : '—'}</td>`;
+      else html+=`<td></td>`;
+    }
+    html += '</tr>';
+  }
+  tfoot.innerHTML = html;
+}
+
+// ── EXPORTAR BACKUP ──
+function exportarDados() {
+  const backup = {};
+  SECTIONS.forEach(sec => { backup[sec.id] = DATA[sec.id]; });
+  const json = JSON.stringify(backup, null, 2);
+  const blob = new Blob([json], {type: 'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const hoje = new Date().toISOString().slice(0,10);
+  a.href     = url;
+  a.download = `monitoramento_backup_${hoje}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Backup exportado com sucesso!', '#27ae60');
+}
+
+// ── IMPORTAR BACKUP ──
+function importarDados(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const backup = JSON.parse(e.target.result);
+      SECTIONS.forEach(sec => {
+        if (backup[sec.id]) {
+          DATA[sec.id] = backup[sec.id];
+          localStorage.setItem('mon2_' + sec.id, JSON.stringify(DATA[sec.id]));
+        }
+      });
+      buildAll();
+      toast('✅ Dados importados com sucesso!', '#27ae60');
+    } catch(err) {
+      toast('❌ Arquivo inválido!', '#c0392b');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ── LIMPAR ──
+function limparTudo() {
+  if (!confirm('Tem certeza que deseja apagar TODOS os dados?\n\nDica: exporte um backup antes!')) return;
+  SECTIONS.forEach(sec => {
+    DATA[sec.id] = Array.from({length:12}, () => Array(sec.cols.length).fill(''));
+    try { localStorage.removeItem('mon2_' + sec.id); } catch(e){}
+  });
+  buildAll();
+  toast('Dados apagados.', '#e67e22');
+}
+
+buildAll();
+</script>
+</body>
+</html>
