@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoramento de Atividades</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap');
+
+  :root {
+    --navy:      #0d1b2a;
+    --blue:      #1b4f8a;
+    --accent:    #2e86de;
+    --border:    #c8d8f0;
+    --row-odd:   #f4f8ff;
+    --row-even:  #ffffff;
+    --text:      #1a2a3a;
+    --muted:     #5a7090;
+    --white:     #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: #eef3fb;
+    color: var(--text);
+    padding-bottom: 60px;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 26px 48px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 4px solid var(--accent);
+  }
+  .page-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .page-header p {
+    font-size: 0.8rem;
+    color: #8aafd4;
+    margin-top: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-actions { display: flex; gap: 10px; }
+
+  .btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 9px 22px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn-primary  { background: var(--accent); color: white; }
+  .btn-primary:hover  { background: #1a6fc4; }
+  .btn-outline  { background: transparent; border: 2px solid #4a7aaa; color: #8aafd4; }
+  .btn-outline:hover  { border-color: var(--accent); color: white; }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 34px 20px 0;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(13,27,42,0.09);
+    margin-bottom: 30px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .section-header {
+    background: var(--navy);
+    padding: 13px 22px;
+  }
+  .section-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-header h2 .tag {
+    background: var(--accent);
+    color: white;
+    font-size: 0.68rem;
+    padding: 2px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr { background: var(--blue); }
+
+  thead th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c8ddf5;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--accent);
+    text-align: center;
+  }
+  thead th.th-mes { text-align: left; width: 130px; }
+
+  tbody tr:nth-child(odd)  { background: var(--row-odd); }
+  tbody tr:nth-child(even) { background: var(--row-even); }
+  tbody tr:hover { background: #daeaff; }
+
+  tbody td {
+    padding: 7px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  tbody td.td-mes {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  tbody td.td-num { text-align: center; }
+
+  /* ── INPUT ── */
+  td input[type="number"] {
+    width: 80px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.93rem;
+    color: var(--text);
+    padding: 4px 6px;
+    border-radius: 3px;
+    outline: none;
+    text-align: center;
+    transition: border 0.15s, background 0.15s;
+  }
+  td input[type="number"]:focus {
+    border-color: var(--accent);
+    background: #ddeeff;
+  }
+  /* hide number arrows */
+  td input[type="number"]::-webkit-outer-spin-button,
+  td input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  td input[type="number"] { -moz-appearance: textfield; }
+
+  /* ── TOTALS ROW ── */
+  tfoot tr { background: #dde8f8 !important; }
+  tfoot td {
+    padding: 8px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--blue);
+    border-top: 2px solid var(--accent);
+    text-align: center;
+  }
+  tfoot td.td-mes {
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: white; }
+    .page-header { background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-header { background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead tr { background: var(--blue) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr:nth-child(odd) { background: var(--row-odd) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tfoot tr { background: #dde8f8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .header-actions, .btn { display: none !important; }
+    .section { box-shadow: none; page-break-inside: avoid; }
+    .container { padding: 10px; }
+    td input[type="number"] { border: none !important; background: transparent !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>Monitoramento de Atividades</h1>
+    <p>Registro e Controle de Atividades da Equipe</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="limparTudo()">↺ Limpar Tudo</button>
+    <button class="btn btn-primary" onclick="window.print()">⎙ Imprimir</button>
+  </div>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+               'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// Sections: id, label, tag?, cols (null = just Quantidade, sem nome de pessoa)
+const SECTIONS = [
+  { id:'sei',       label:'SEI',                tag:'Sistema Eletrônico de Informações', cols:['Adriana','Marina','Patrícia'] },
+  { id:'sigrc',     label:'SIGRC',              tag:'Sistema de Gestão',                  cols:['Adriana','Marina','Patrícia'] },
+  { id:'oficinas',  label:'Oficinas Externas',  tag:null,                                 cols:['Adriana','Marina','Patrícia'] },
+  { id:'internas',  label:'Reuniões Internas',  tag:null,                                 cols:['Adriana','Marina','Patrícia'] },
+  { id:'externas',  label:'Reuniões Externas',  tag:null,                                 cols:['Adriana','Marina','Patrícia'] },
+  { id:'equipe',    label:'Reunião de Equipe',  tag:null,                                 cols:['Quantidade'] },
+];
+
+// Build all sections on load
+function buildAll() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  SECTIONS.forEach(sec => app.appendChild(buildSection(sec)));
+}
+
+function buildSection(sec) {
+  const saved = loadData(sec.id);
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'section';
+
+  // Header
+  const hdr = document.createElement('div');
+  hdr.className = 'section-header';
+  hdr.innerHTML = `<h2>${sec.label}${sec.tag ? ` <span class="tag">${sec.tag}</span>` : ''}</h2>`;
+  wrapper.appendChild(hdr);
+
+  // Table
+  const tw = document.createElement('div');
+  tw.className = 'table-wrap';
+
+  const table = document.createElement('table');
+  table.id = 'tbl-' + sec.id;
+
+  // thead
+  const thead = document.createElement('thead');
+  let thHtml = '<tr><th class="th-mes">Mês</th>';
+  sec.cols.forEach(c => { thHtml += `<th>${c}</th>`; });
+  thHtml += '</tr>';
+  thead.innerHTML = thHtml;
+  table.appendChild(thead);
+
+  // tbody
+  const tbody = document.createElement('tbody');
+  MESES.forEach((mes, mi) => {
+    const tr = document.createElement('tr');
+    let tdHtml = `<td class="td-mes">${mes}</td>`;
+    sec.cols.forEach((col, ci) => {
+      const val = (saved[mi] && saved[mi][ci] !== undefined) ? saved[mi][ci] : '';
+      tdHtml += `<td class="td-num">
+        <input type="number" min="0" placeholder="—"
+               value="${val}"
+               oninput="onInput('${sec.id}',${mi},${ci},this.value)">
+      </td>`;
+    });
+    tr.innerHTML = tdHtml;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+
+  // tfoot (totals per column)
+  const tfoot = document.createElement('tfoot');
+  tfoot.id = 'foot-' + sec.id;
+  table.appendChild(tfoot);
+
+  tw.appendChild(table);
+  wrapper.appendChild(tw);
+
+  updateTotals(sec.id, sec.cols.length, saved);
+  return wrapper;
+}
+
+// ── DATA STORE ──
+// data[secId] = 12-row array, each row = array of values per column
+const DATA = {};
+
+SECTIONS.forEach(sec => {
+  DATA[sec.id] = Array.from({length:12}, () => Array(sec.cols.length).fill(''));
+});
+
+function loadData(id) {
+  try {
+    const raw = localStorage.getItem('mon2_' + id);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      DATA[id] = parsed;
+      return parsed;
+    }
+  } catch(e){}
+  return DATA[id];
+}
+
+function saveData(id) {
+  try { localStorage.setItem('mon2_' + id, JSON.stringify(DATA[id])); } catch(e){}
+}
+
+function onInput(id, row, col, val) {
+  DATA[id][row][col] = val === '' ? '' : parseInt(val)||0;
+  saveData(id);
+  const sec = SECTIONS.find(s => s.id === id);
+  updateTotals(id, sec.cols.length, DATA[id]);
+}
+
+function updateTotals(id, numCols, data) {
+  const tfoot = document.getElementById('foot-' + id);
+  if (!tfoot) return;
+
+  const colTotals = Array(numCols).fill(0);
+  data.forEach(row => {
+    row.forEach((v,ci) => { colTotals[ci] += parseInt(v)||0; });
+  });
+
+  const grandTotal = colTotals.reduce((a,b)=>a+b,0);
+
+  let html = '<tr><td class="td-mes">Total</td>';
+  colTotals.forEach(t => { html += `<td>${t > 0 ? t : '—'}</td>`; });
+  html += '</tr>';
+
+  // If more than 1 col, add grand total row
+  if (numCols > 1) {
+    html += `<tr><td class="td-mes" style="color:#c0392b">Total Geral</td>`;
+    colTotals.forEach(() => { html += `<td></td>`; });
+    // replace last empty with grand total — actually put it spanning or just last col
+    html = html.replace('</tr>', '') + `</tr>`;
+    // simpler: just show grand total in a separate merged-ish row
+    html += `<tr style="background:#c8ddf5!important">
+      <td class="td-mes" style="color:#0d1b2a;font-size:0.82rem">▸ Geral</td>`;
+    for(let i=0;i<numCols;i++){
+      if(i===numCols-1) html+=`<td style="color:#c0392b;font-weight:800">${grandTotal > 0 ? grandTotal : '—'}</td>`;
+      else html+=`<td></td>`;
+    }
+    html += '</tr>';
+  }
+
+  tfoot.innerHTML = html;
+}
+
+function limparTudo() {
+  if (!confirm('Tem certeza que deseja apagar TODOS os dados?')) return;
+  SECTIONS.forEach(sec => {
+    DATA[sec.id] = Array.from({length:12}, () => Array(sec.cols.length).fill(''));
+    try { localStorage.removeItem('mon2_' + sec.id); } catch(e){}
+  });
+  buildAll();
+}
+
+buildAll();
+</script>
+</body>
+</html>
